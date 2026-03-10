@@ -333,6 +333,7 @@ body { background: #B8C4D4; font-family: 'Inter',-apple-system,sans-serif; min-h
         <div class="sb-item"        id="sb-medication" onclick="switchSidebar('medication')"><span class="sb-icon">💊</span> Medication</div>
         <div class="sb-item"        id="sb-support"    onclick="switchSidebar('support')"><span class="sb-icon">🧠</span> Support</div>
         <div class="sb-section">My Health</div>
+        <div class="sb-item"        id="sb-phoenix"   onclick="switchSidebar('phoenix')"><span class="sb-icon">💬</span> Phoenix AI</div>
         <div class="sb-item"        id="sb-reports"    onclick="switchSidebar('reports')"><span class="sb-icon">📋</span> My Reports</div>
         <div class="sb-item"        id="sb-careteam"   onclick="switchSidebar('careteam')"><span class="sb-icon">👨‍⚕️</span> Care Team</div>
         <div class="sb-patient">
@@ -504,6 +505,73 @@ body { background: #B8C4D4; font-family: 'Inter',-apple-system,sans-serif; min-h
         </div>
       </div>
 
+      <!-- PHOENIX AI -->
+      <div class="panel" id="panel-phoenix" style="padding:0;overflow:hidden">
+        <div style="background:white;padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0">
+          <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:20px">🔥</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--text)">Phoenix</div>
+            <div style="font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px;margin-top:1px"><span style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block"></span>Your cardiac AI coach · Always available</div>
+          </div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;background:var(--bg);height:calc(100% - 116px)">
+          <div style="text-align:center;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:8px"><span style="flex:1;height:1px;background:rgba(0,0,0,0.07)"></span>Yesterday<span style="flex:1;height:1px;background:rgba(0,0,0,0.07)"></span></div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🔥</div>
+            <div style="max-width:380px">
+              <div style="font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px">Phoenix</div>
+              <div style="background:white;padding:10px 13px;border-radius:16px;border-bottom-left-radius:3px;font-size:13px;line-height:1.55;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.06)">Great session yesterday, John. Your heart rate stayed in Zone 2 for 87% of the time. That's excellent progress for Week 6. 💪</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px">08:22</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-direction:row-reverse">
+            <div style="max-width:380px">
+              <div style="background:var(--blue);padding:10px 13px;border-radius:16px;border-bottom-right-radius:3px;font-size:13px;line-height:1.55;color:white">Felt good! A bit tired afterwards though.</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;text-align:right">08:24</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🔥</div>
+            <div style="max-width:380px">
+              <div style="background:white;padding:10px 13px;border-radius:16px;border-bottom-left-radius:3px;font-size:13px;line-height:1.55;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.06)">That's completely normal at Week 6 — your body is adapting to the increased load. Make sure you rest today before tomorrow's session. Hydration is also key.</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px">08:25</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:8px"><span style="flex:1;height:1px;background:rgba(0,0,0,0.07)"></span>Today<span style="flex:1;height:1px;background:rgba(0,0,0,0.07)"></span></div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🔥</div>
+            <div style="max-width:380px">
+              <div style="font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px">Phoenix</div>
+              <div style="background:white;padding:10px 13px;border-radius:16px;border-bottom-left-radius:3px;font-size:13px;line-height:1.55;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.06)">Good morning, John. Did you take your blood pressure medication today?</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px">09:36</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-direction:row-reverse">
+            <div style="max-width:380px">
+              <div style="background:var(--blue);padding:10px 13px;border-radius:16px;border-bottom-right-radius:3px;font-size:13px;line-height:1.55;color:white">Yes, taken with breakfast ✓</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;text-align:right">09:37</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end">
+            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🔥</div>
+            <div style="max-width:380px">
+              <div style="background:white;padding:10px 13px;border-radius:16px;border-bottom-left-radius:3px;font-size:13px;line-height:1.55;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.06)">Perfect! Your BP reading looks great today — 124/79 is right in the target range. Ready for your session at 10 AM?</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px">09:37</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <div onclick="openModal()" style="background:white;border:1.5px solid #D0DEFF;color:var(--blue);font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;cursor:pointer">▶ Yes, start session</div>
+            <div style="background:white;border:1.5px solid #D0DEFF;color:var(--blue);font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;cursor:pointer">Not feeling great</div>
+            <div style="background:white;border:1.5px solid #D0DEFF;color:var(--blue);font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;cursor:pointer">Ask a question</div>
+          </div>
+        </div>
+        <div style="background:white;padding:10px 16px 14px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center">
+          <button style="width:32px;height:32px;background:var(--blue-light);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--blue);cursor:pointer;flex-shrink:0">+</button>
+          <input style="flex:1;background:var(--bg);border:none;border-radius:20px;padding:8px 14px;font-size:13px;color:var(--muted);font-family:inherit;outline:none" placeholder="Type to reply…" />
+          <button style="width:32px;height:32px;background:var(--blue);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:white;cursor:pointer;flex-shrink:0">➤</button>
+        </div>
+      </div>
+
       <!-- REPORTS -->
       <div class="panel" id="panel-reports">
         <div class="section-title">Progress Overview</div>
@@ -543,7 +611,7 @@ body { background: #B8C4D4; font-family: 'Inter',-apple-system,sans-serif; min-h
 </div>
 
 <script>
-const panels = ['dashboard','exercise','measure','medication','support','education','reports','careteam'];
+const panels = ['dashboard','exercise','measure','medication','support','education','phoenix','reports','careteam'];
 const tabMap  = { dashboard:'Dashboard', exercise:'My Sessions', measure:'Measures', medication:'Medication', education:'Education' };
 
 function switchSidebar(id) {
