@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwordBeat — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #1A6BB5; --teal: #2DB8A0; --green: #2DB87A;
+  --bg: #F4F6F9; --text: #1A2340; --muted: #7A8BA0;
+  --border: #E8ECF2; --red: #E8291C; --amber: #F59E0B;
+  --blue-light: #EBF4FF; --green-light: #EDFAF3; --red-light: #FEF0EF;
+}
+body { background: #B8C4D4; font-family: 'Inter',-apple-system,sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 24px 60px; }
+.page-label { font-size: 11px; font-weight: 600; color: #6A7A8E; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 20px; text-align: center; }
+
+/* TABLET */
+.tablet-frame { width: 960px; background: #18192A; border-radius: 28px; padding: 16px; box-shadow: 0 0 0 1px rgba(255,255,255,0.07), 0 40px 100px rgba(0,0,0,0.55), 0 8px 32px rgba(0,0,0,0.3); position: relative; }
+.tablet-frame::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; background: #2A2A3E; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); z-index: 10; }
+.tablet-screen { background: var(--bg); border-radius: 16px; overflow: hidden; height: 660px; display: flex; flex-direction: column; }
+
+/* TOP NAV */
+.top-nav { background: white; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.nav-center { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; }
+.nav-tab { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.15s; user-select: none; }
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { background: white; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-date { font-size: 11px; color: var(--muted); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#6B8AFF,#A8B8FF); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; cursor: pointer; }
+
+/* BODY */
+.body-layout { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+/* SIDEBAR */
+.sidebar { background: white; border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; width: 210px; flex-shrink: 0; }
+.sidebar::-webkit-scrollbar { display: none; }
+.sb-section { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; padding: 10px 10px 4px; }
+.sb-item { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.15s; user-select: none; }
+.sb-item:hover:not(.active) { background: var(--bg); color: var(--text); }
+.sb-item.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+.sb-icon { font-size: 15px; width: 20px; text-align: center; }
+.sb-patient { margin-top: auto; background: linear-gradient(135deg,#EBF4FF,#F0F8FF); border-radius: 12px; padding: 12px; border: 1px solid #D0E8FF; }
+.sbp-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+.sbp-detail { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.prog-bg { height: 5px; background: #D0E8FF; border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+.prog-fill { height: 100%; background: var(--blue); border-radius: 3px; }
+.prog-label { font-size: 10px; color: var(--blue); font-weight: 600; }
+
+/* PANELS */
+.panel { display: none; flex: 1; min-width: 0; overflow-y: auto; padding: 20px 22px; flex-direction: column; gap: 14px; background: var(--bg); }
+.panel::-webkit-scrollbar { display: none; }
+.panel.active { display: flex; }
+
+/* SHARED */
+.card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03); }
+.section-title { font-size: 13px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+.see-all { font-size: 11px; font-weight: 500; color: var(--blue); cursor: pointer; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.tag-green { background: var(--green-light); color: var(--green); }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.tag-amber { background: #FFF8E6; color: var(--amber); }
+.btn-primary { background: var(--blue); color: white; border: none; border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter',sans-serif; white-space: nowrap; }
+.ok { color: var(--green); }
+.spark { width: 100%; height: 26px; margin: 6px 0 4px; }
+
+/* DASHBOARD */
+.welcome-bar { display: flex; justify-content: space-between; align-items: center; }
+.welcome-bar h2 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.welcome-bar p { font-size: 12px; color: var(--muted); }
+.edu-banner { background: white; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-left: 4px solid var(--teal); cursor: pointer; }
+.edu-tag { font-size: 10px; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+.edu-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.edu-sub { font-size: 11px; color: var(--muted); }
+.edu-icon { font-size: 36px; opacity: 0.55; }
+.vitals-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.vc { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; }
+.vc:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.vc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.vc-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+.vc-check { width: 18px; height: 18px; background: var(--green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--green); }
+.vc-val { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1; }
+.vc-unit { font-size: 11px; color: var(--muted); font-weight: 400; }
+.vc-trend { font-size: 10px; font-weight: 600; margin-top: 2px; }
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chat-mini-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.ph-ava { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg,#6B8AFF,#A8B8FF); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.ph-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.ph-online { font-size: 10px; color: var(--green); margin-left: auto; display: flex; align-items: center; gap: 3px; }
+.ph-dot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; }
+.chat-msgs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.cmsg { display: flex; gap: 6px; align-items: flex-end; }
+.cmsg.user { flex-direction: row-reverse; }
+.cbubble { max-width: 180px; padding: 8px 11px; border-radius: 14px; font-size: 11px; line-height: 1.5; }
+.cbubble.ai { background: var(--bg); color: var(--text); border-bottom-left-radius: 3px; }
+.cbubble.user { background: var(--blue); color: white; border-bottom-right-radius: 3px; }
+.ctime { font-size: 9px; color: var(--muted); }
+.chat-input-row { display: flex; gap: 6px; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
+.chat-field { flex: 1; background: var(--bg); border: none; border-radius: 20px; padding: 7px 12px; font-size: 11px; color: var(--muted); font-family: inherit; }
+.chat-send { width: 28px; height: 28px; background: var(--blue); border: none; border-radius: 50%; color: white; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.wc-hdr { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.wc-sub { font-size: 10px; color: var(--muted); font-weight: 400; margin-left: auto; }
+.wi { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--bg); margin-bottom: 6px; }
+.wi-txt { font-size: 11px; font-weight: 500; color: var(--text); flex: 1; }
+.wi-link { font-size: 10px; color: var(--blue); font-weight: 600; cursor: pointer; }
+.wk-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.wk-days { display: flex; gap: 5px; }
+.wk-day { flex: 1; text-align: center; }
+.wk-lbl { font-size: 9px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.wk-bar-bg { height: 36px; background: var(--bg); border-radius: 5px; display: flex; align-items: flex-end; overflow: hidden; }
+.wk-bar { width: 100%; border-radius: 5px 5px 0 0; }
+.wk-st { font-size: 10px; margin-top: 3px; }
+
+/* EXERCISE */
+.session-hero { background: linear-gradient(135deg,var(--blue),#4A8FD8); border-radius: 16px; padding: 18px 20px; color: white; position: relative; overflow: hidden; cursor: pointer; }
+.session-hero::after { content: '🏃'; position: absolute; right: 16px; bottom: -4px; font-size: 56px; opacity: 0.18; }
+.sh-tag { background: rgba(255,255,255,0.2); color: white; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; display: inline-block; margin-bottom: 8px; }
+.sh-title { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+.sh-sub { font-size: 12px; opacity: 0.75; margin-bottom: 14px; }
+.btn-white { background: white; color: var(--blue); border: none; border-radius: 9px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ex-card { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.1s; }
+.ex-card:hover { transform: translateY(-1px); }
+.ex-icon { font-size: 22px; margin-bottom: 6px; }
+.ex-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.ex-detail { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table th { font-size: 10px; font-weight: 600; color: var(--muted); text-align: left; padding: 0 0 8px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+.history-table td { font-size: 12px; color: var(--text); padding: 8px 0; border-bottom: 1px solid var(--border); }
+.history-table tr:last-child td { border-bottom: none; }
+
+/* MEASURE */
+.measure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mcard { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.mcard-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.mcard-val { font-size: 32px; font-weight: 700; color: var(--text); line-height: 1; margin-top: 8px; }
+.mcard-unit { font-size: 12px; color: var(--muted); }
+.mcard-chart { width: 100%; height: 40px; margin: 8px 0 4px; }
+.mcard-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.mcard-trend { font-size: 11px; font-weight: 600; }
+.btn-log { background: var(--blue-light); color: var(--blue); border: none; border-radius: 8px; padding: 5px 11px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+/* MEDICATION */
+.med-list { display: flex; flex-direction: column; gap: 8px; }
+.med-row { background: white; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.med-icon { font-size: 24px; width: 36px; text-align: center; flex-shrink: 0; }
+.med-info { flex: 1; }
+.med-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.med-detail { font-size: 11px; color: var(--muted); }
+.med-time-val { font-size: 13px; font-weight: 700; color: var(--text); }
+.med-check { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.med-done { background: var(--green-light); color: var(--green); }
+.med-pending { background: var(--blue-light); color: var(--blue); }
+.adh-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+.adh-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; text-align: center; }
+.adh-day-lbl { font-size: 9px; color: var(--muted); padding-bottom: 4px; font-weight: 600; }
+.adh-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.adh-ok { background: var(--green-light); color: var(--green); }
+.adh-miss { background: var(--red-light); color: var(--red); }
+
+/* SUPPORT */
+.support-hero { background: linear-gradient(135deg,#6B47DC,#9B72FF); border-radius: 16px; padding: 18px 20px; color: white; position: relative; overflow: hidden; }
+.support-hero::after { content: '🧠'; position: absolute; right: 16px; bottom: -4px; font-size: 56px; opacity: 0.18; }
+.support-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.sup-card { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); text-align: center; cursor: pointer; transition: transform 0.1s; }
+.sup-card:hover { transform: translateY(-1px); }
+.sup-icon { font-size: 28px; margin-bottom: 6px; }
+.sup-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.sup-detail { font-size: 10px; color: var(--muted); }
+.btn-white-purple { background: white; color: #6B47DC; border: none; border-radius: 9px; padding: 8px 16px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.phq-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.phq-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+.phq-q { font-size: 11px; color: var(--text); flex: 1; }
+.phq-dots { display: flex; gap: 3px; }
+.phq-d { width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border); }
+.phq-d.filled { background: #6B47DC; border-color: #6B47DC; }
+
+/* EDUCATION */
+.edu-lib-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.edu-lib-card { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.1s; }
+.edu-lib-card:hover { transform: translateY(-1px); }
+
+/* REPORTS */
+.progress-overview { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.po-card { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); text-align: center; }
+.po-val { font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.po-lbl { font-size: 11px; color: var(--muted); }
+.po-trend { font-size: 11px; font-weight: 600; margin-top: 4px; }
+.report-list { display: flex; flex-direction: column; gap: 8px; }
+.report-row { background: white; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.1s; }
+.report-row:hover { transform: translateY(-1px); }
+.report-icon { font-size: 24px; flex-shrink: 0; }
+.report-info { flex: 1; }
+.report-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.report-detail { font-size: 11px; color: var(--muted); }
+.report-date { font-size: 11px; color: var(--muted); }
+.report-arrow { font-size: 16px; color: var(--muted); }
+
+/* CARE TEAM */
+.team-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.team-card { background: white; border-radius: 16px; padding: 18px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); text-align: center; cursor: pointer; transition: transform 0.1s; }
+.team-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+.team-ava { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; color: white; }
+.team-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.team-role { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+.btn-msg { background: var(--blue-light); color: var(--blue); border: none; border-radius: 8px; padding: 6px 14px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; width: 100%; margin-top: 6px; }
+.appt-list { display: flex; flex-direction: column; gap: 8px; }
+.appt-row { background: white; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.appt-date { background: var(--blue-light); color: var(--blue); border-radius: 10px; padding: 8px 10px; text-align: center; flex-shrink: 0; }
+.appt-day { font-size: 18px; font-weight: 800; line-height: 1; }
+.appt-month { font-size: 9px; font-weight: 600; text-transform: uppercase; }
+.appt-info { flex: 1; }
+.appt-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.appt-detail { font-size: 11px; color: var(--muted); }
+.appt-join { background: var(--blue); color: white; border: none; border-radius: 8px; padding: 6px 14px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+/* LIVE SESSION MODAL */
+.modal-overlay { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; border-radius: 16px; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 20px; width: 520px; max-height: 560px; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.modal::-webkit-scrollbar { display: none; }
+.modal-header { background: linear-gradient(135deg,var(--blue),#4A8FD8); padding: 16px 20px; color: white; display: flex; justify-content: space-between; align-items: center; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-sub { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+.modal-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.live-badge { display: flex; align-items: center; gap: 5px; background: var(--red-light); color: var(--red); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.live-dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hr-row { display: flex; justify-content: space-between; align-items: center; background: var(--green-light); border-radius: 14px; padding: 14px 16px; }
+.hr-num { font-size: 48px; font-weight: 700; color: var(--green); line-height: 1; letter-spacing: -2px; }
+.hr-zone { background: var(--green); color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
+.hr-range { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.hr-bar-bg { width: 130px; height: 5px; background: rgba(0,0,0,0.1); border-radius: 3px; overflow: hidden; }
+.hr-bar-fill { height: 100%; width: 63%; background: var(--green); border-radius: 3px; }
+.ecg-wrap { background: var(--bg); border-radius: 14px; padding: 12px 14px; }
+.ecg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ecg-lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
+.ecg-device { font-size: 10px; color: var(--muted); }
+.ecg-svg { width: 100%; height: 44px; }
+.ecg-svg path { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.timer-row { display: flex; gap: 8px; }
+.timer-tile { flex: 1; background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; }
+.tt-val { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+.tt-lbl { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.ctrl-row { display: flex; justify-content: center; gap: 12px; align-items: center; }
+.ctrl { border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.ctrl-sm { width: 40px; height: 40px; background: var(--blue-light); color: var(--blue); }
+.ctrl-lg { width: 54px; height: 54px; background: var(--blue); color: white; font-size: 22px; box-shadow: 0 4px 14px rgba(26,107,181,0.35); }
+.ctrl-stop { width: 40px; height: 40px; background: var(--red-light); color: var(--red); }
+.ph-nudge { background: var(--bg); border-radius: 12px; padding: 12px; display: flex; gap: 8px; align-items: flex-start; }
+.ph-nudge-ava { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg,#6B8AFF,#A8B8FF); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.ph-nudge-name { font-size: 10px; font-weight: 700; color: var(--blue); margin-bottom: 3px; }
+.ph-nudge-text { font-size: 12px; color: var(--text); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="page-label">SwordBeat · Interactive Prototype</div>
+
+<div class="tablet-frame">
+  <div class="tablet-screen" style="position:relative">
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="sessionModal">
+      <div class="modal">
+        <div class="modal-header">
+          <div><div class="modal-title">Aerobic Interval Session</div><div class="modal-sub">Beat Train · Week 6 of 12</div></div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="hr-row">
+            <div><div style="font-size:11px;color:var(--muted);margin-bottom:2px">Heart Rate</div><div class="hr-num">124</div><div style="font-size:12px;color:var(--muted)">bpm</div></div>
+            <div><div class="hr-zone">Zone 2 — Target ✓</div><div class="hr-range">Target: 110–135 bpm</div><div class="hr-bar-bg"><div class="hr-bar-fill"></div></div></div>
+          </div>
+          <div class="ecg-wrap">
+            <div class="ecg-top"><div class="ecg-lbl">ECG — Live Signal</div><div class="ecg-device">Frontier X · Connected ●</div></div>
+            <svg class="ecg-svg" viewBox="0 0 460 44" preserveAspectRatio="none">
+              <path d="M0,22 L20,22 L22,19 L24,7 L27,37 L29,22 L55,22 L57,19 L59,7 L62,37 L64,22 L90,22 L92,19 L94,7 L97,37 L99,22 L125,22 L127,19 L129,7 L132,37 L134,22 L160,22 L162,19 L164,7 L167,37 L169,22 L195,22 L197,19 L199,7 L202,37 L204,22 L230,22 L232,19 L234,7 L237,37 L239,22 L265,22 L267,19 L269,7 L272,37 L274,22 L300,22 L302,19 L304,7 L307,37 L309,22 L335,22 L337,19 L339,7 L342,37 L344,22 L370,22 L372,19 L374,7 L377,37 L379,22 L410,22 L412,19 L414,7 L417,37 L419,22 L460,22"/>
+            </svg>
+          </div>
+          <div class="timer-row">
+            <div class="timer-tile"><div class="tt-val">18:42</div><div class="tt-lbl">Elapsed</div></div>
+            <div class="timer-tile"><div class="tt-val">26:18</div><div class="tt-lbl">Remaining</div></div>
+            <div class="timer-tile"><div class="tt-val">186</div><div class="tt-lbl">Calories</div></div>
+          </div>
+          <div class="ctrl-row">
+            <button class="ctrl ctrl-sm">⏮</button>
+            <button class="ctrl ctrl-lg">⏸</button>
+            <button class="ctrl ctrl-stop" onclick="closeModal()">⏹</button>
+          </div>
+          <div class="ph-nudge">
+            <div class="ph-nudge-ava">🔥</div>
+            <div><div class="ph-nudge-name">PHOENIX</div><div class="ph-nudge-text">Great work, John! You're perfectly in Zone 2. Keep this pace for 8 more minutes, then we'll ease into a recovery walk.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP NAV -->
+    <div class="top-nav">
+      <svg height="30" viewBox="0 0 200 38" fill="none">
+        <text x="0" y="28" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#1A3666">Sword</text>
+        <text x="88" y="28" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#2ABFBF">Beat</text>
+      </svg>
+      <div class="nav-center">
+        <div class="nav-tab active" onclick="switchTab(this,'dashboard')">Dashboard</div>
+        <div class="nav-tab" onclick="switchTab(this,'exercise')">My Sessions</div>
+        <div class="nav-tab" onclick="switchTab(this,'measure')">Measures</div>
+        <div class="nav-tab" onclick="switchTab(this,'medication')">Medication</div>
+        <div class="nav-tab" onclick="switchTab(this,'education')">Education</div>
+      </div>
+      <div class="nav-right">
+        <div class="nav-date">Tue, 10 March 2026</div>
+        <div class="avatar" onclick="switchSidebar('reports')">JS</div>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="body-layout">
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sb-section">Overview</div>
+        <div class="sb-item active" id="sb-dashboard"  onclick="switchSidebar('dashboard')"><span class="sb-icon">🏠</span> Dashboard</div>
+        <div class="sb-item"        id="sb-exercise"   onclick="switchSidebar('exercise')"><span class="sb-icon">🏃</span> Exercise</div>
+        <div class="sb-item"        id="sb-measure"    onclick="switchSidebar('measure')"><span class="sb-icon">📊</span> Measure</div>
+        <div class="sb-item"        id="sb-medication" onclick="switchSidebar('medication')"><span class="sb-icon">💊</span> Medication</div>
+        <div class="sb-item"        id="sb-support"    onclick="switchSidebar('support')"><span class="sb-icon">🧠</span> Support</div>
+        <div class="sb-section">My Health</div>
+        <div class="sb-item"        id="sb-reports"    onclick="switchSidebar('reports')"><span class="sb-icon">📋</span> My Reports</div>
+        <div class="sb-item"        id="sb-careteam"   onclick="switchSidebar('careteam')"><span class="sb-icon">👨‍⚕️</span> Care Team</div>
+        <div class="sb-patient">
+          <div class="sbp-name">John Smith</div>
+          <div class="sbp-detail">Post-MI Cardiac Rehab · Week 6 of 12</div>
+          <div class="prog-bg"><div class="prog-fill" style="width:50%"></div></div>
+          <div class="prog-label">50% complete</div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="welcome-bar">
+          <div><h2>Good morning, John 👋</h2><p>Your vitals look great today. Session scheduled at 10:00 AM.</p></div>
+          <button class="btn-primary" onclick="openModal()">▶ Start Today's Session</button>
+        </div>
+        <div class="edu-banner" onclick="switchSidebar('education')">
+          <div><div class="edu-tag">Health Education · This Week</div><div class="edu-title">Managing your heart health at home</div><div class="edu-sub">5 min read · Recommended by your care team</div></div>
+          <div class="edu-icon">🫀</div>
+        </div>
+        <div class="section-title">Your Health Dashboard <span class="see-all" onclick="switchSidebar('measure')">View all →</span></div>
+        <div class="vitals-grid">
+          <div class="vc" onclick="switchSidebar('measure')"><div class="vc-top"><div class="vc-label">🩺 Blood Pressure</div><div class="vc-check">✓</div></div><div class="vc-val">124 <span class="vc-unit">/ 79 mmHg</span></div><svg class="spark" viewBox="0 0 120 26"><path fill="#2DB87A" fill-opacity="0.12" d="M0,20 L20,17 L40,15 L60,18 L80,13 L100,10 L120,12 L120,26 L0,26Z"/><path stroke="#2DB87A" stroke-width="1.5" stroke-linecap="round" d="M0,20 L20,17 L40,15 L60,18 L80,13 L100,10 L120,12"/></svg><div class="vc-trend ok">↓ -4 mmHg this week</div></div>
+          <div class="vc" onclick="switchSidebar('measure')"><div class="vc-top"><div class="vc-label">🩸 Glucose</div><div class="vc-check">✓</div></div><div class="vc-val">95 <span class="vc-unit">mg/dL</span></div><svg class="spark" viewBox="0 0 120 26"><path fill="#2DB87A" fill-opacity="0.12" d="M0,22 L20,19 L40,17 L60,20 L80,14 L100,16 L120,13 L120,26 L0,26Z"/><path stroke="#2DB87A" stroke-width="1.5" stroke-linecap="round" d="M0,22 L20,19 L40,17 L60,20 L80,14 L100,16 L120,13"/></svg><div class="vc-trend ok">✓ Within target range</div></div>
+          <div class="vc" onclick="switchSidebar('measure')"><div class="vc-top"><div class="vc-label">⚖️ Weight</div><div class="vc-check">✓</div></div><div class="vc-val">68.4 <span class="vc-unit">kg</span></div><svg class="spark" viewBox="0 0 120 26"><path fill="#2DB87A" fill-opacity="0.12" d="M0,24 L20,22 L40,21 L60,20 L80,19 L100,18 L120,17 L120,26 L0,26Z"/><path stroke="#2DB87A" stroke-width="1.5" stroke-linecap="round" d="M0,24 L20,22 L40,21 L60,20 L80,19 L100,18 L120,17"/></svg><div class="vc-trend ok">↓ -0.6 kg this month</div></div>
+          <div class="vc" onclick="switchSidebar('measure')"><div class="vc-top"><div class="vc-label">❤️ Heart Rate</div><div class="vc-check">✓</div></div><div class="vc-val">72 <span class="vc-unit">bpm</span></div><svg class="spark" viewBox="0 0 120 26"><path fill="#2DB87A" fill-opacity="0.12" d="M0,18 L15,15 L25,19 L30,8 L35,20 L50,16 L65,13 L80,17 L85,6 L90,20 L105,14 L120,15 L120,26 L0,26Z"/><path stroke="#2DB87A" stroke-width="1.5" stroke-linecap="round" d="M0,18 L15,15 L25,19 L30,8 L35,20 L50,16 L65,13 L80,17 L85,6 L90,20 L105,14 L120,15"/></svg><div class="vc-trend ok">✓ Resting HR normal</div></div>
+        </div>
+        <div class="bottom-grid">
+          <div class="card">
+            <div class="chat-mini-header"><div class="ph-ava">🔥</div><div class="ph-name">Phoenix</div><div class="ph-online"><div class="ph-dot"></div>Your cardiac AI coach</div></div>
+            <div class="chat-msgs">
+              <div class="cmsg"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">🔥</div><div><div class="cbubble ai">Good morning, John. Did you take your blood pressure medication today?</div><div class="ctime">09:36</div></div></div>
+              <div class="cmsg user"><div><div class="cbubble user">Yes, taken with breakfast ✓</div><div class="ctime" style="text-align:right">09:37</div></div></div>
+              <div class="cmsg"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6B8AFF,#A8B8FF);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">🔥</div><div><div class="cbubble ai">Perfect! Your BP looks great. Ready for your 10 AM session?</div><div class="ctime">09:37</div></div></div>
+            </div>
+            <div class="chat-input-row"><div class="chat-field">Type to reply…</div><button class="chat-send">➤</button></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="card">
+              <div class="wc-hdr">⚠️ Warning signs to watch for <span class="wc-sub">This week</span></div>
+              <div class="wi"><div>💨</div><div class="wi-txt">Unusual shortness of breath</div><div class="wi-link">Learn more</div></div>
+              <div class="wi"><div>💛</div><div class="wi-txt">Chest pain or discomfort</div><div class="wi-link">Learn more</div></div>
+              <div class="wi" style="margin-bottom:0"><div>🦶</div><div class="wi-txt">Swelling in feet or ankles</div><div class="wi-link">Learn more</div></div>
+            </div>
+            <div class="card">
+              <div class="wk-title">This week's sessions</div>
+              <div class="wk-days">
+                <div class="wk-day"><div class="wk-lbl">Mon</div><div class="wk-bar-bg"><div class="wk-bar" style="height:100%;background:#2DB87A"></div></div><div class="wk-st">✅</div></div>
+                <div class="wk-day"><div class="wk-lbl">Tue</div><div class="wk-bar-bg"><div class="wk-bar" style="height:100%;background:#2DB87A"></div></div><div class="wk-st">✅</div></div>
+                <div class="wk-day"><div class="wk-lbl">Wed</div><div class="wk-bar-bg"></div><div class="wk-st" style="color:#B0B8CC">—</div></div>
+                <div class="wk-day"><div class="wk-lbl">Thu</div><div class="wk-bar-bg"><div class="wk-bar" style="height:100%;background:#2DB87A"></div></div><div class="wk-st">✅</div></div>
+                <div class="wk-day"><div class="wk-lbl">Fri</div><div class="wk-bar-bg" style="background:#EBF4FF"></div><div class="wk-st" style="color:var(--blue)">📅</div></div>
+                <div class="wk-day"><div class="wk-lbl">Sat</div><div class="wk-bar-bg"></div><div class="wk-st" style="color:#B0B8CC">—</div></div>
+                <div class="wk-day"><div class="wk-lbl">Sun</div><div class="wk-bar-bg"></div><div class="wk-st" style="color:#B0B8CC">—</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXERCISE -->
+      <div class="panel" id="panel-exercise">
+        <div class="section-title">Today's Session</div>
+        <div class="session-hero" onclick="openModal()">
+          <div class="sh-tag">BEAT TRAIN · WEEK 6</div>
+          <div class="sh-title">Aerobic Interval Training</div>
+          <div class="sh-sub">45 min · Moderate intensity · Zone 2–3 · ECG monitoring enabled</div>
+          <button class="btn-white">▶ Start Session with Phoenix</button>
+        </div>
+        <div class="section-title">Session Library <span class="see-all">View all →</span></div>
+        <div class="ex-grid">
+          <div class="ex-card" onclick="openModal()"><div class="ex-icon">🚶</div><div class="ex-name">Recovery Walk</div><div class="ex-detail">20 min · Low intensity · Zone 1</div><span class="tag tag-green">Recommended today</span></div>
+          <div class="ex-card" onclick="openModal()"><div class="ex-icon">🚴</div><div class="ex-name">Stationary Cycling</div><div class="ex-detail">30 min · Moderate · Zone 2</div><span class="tag tag-blue">Available</span></div>
+          <div class="ex-card" onclick="openModal()"><div class="ex-icon">💪</div><div class="ex-name">Resistance Training</div><div class="ex-detail">35 min · Bodyweight · Post-surgical adapted</div><span class="tag tag-blue">Available</span></div>
+          <div class="ex-card" onclick="openModal()"><div class="ex-icon">🧘</div><div class="ex-name">Breathing & Flexibility</div><div class="ex-detail">15 min · Relaxation · Zone 1</div><span class="tag tag-blue">Available</span></div>
+        </div>
+        <div class="section-title">Recent History <span class="see-all" onclick="switchSidebar('reports')">Full report →</span></div>
+        <div class="card">
+          <table class="history-table">
+            <tr><th>Date</th><th>Session</th><th>Duration</th><th>Avg HR</th><th>Zone</th><th>Status</th></tr>
+            <tr><td>Mon 9 Mar</td><td>Aerobic Interval</td><td>44 min</td><td>121 bpm</td><td>Zone 2</td><td><span class="tag tag-green">✓ Complete</span></td></tr>
+            <tr><td>Sat 7 Mar</td><td>Recovery Walk</td><td>22 min</td><td>98 bpm</td><td>Zone 1</td><td><span class="tag tag-green">✓ Complete</span></td></tr>
+            <tr><td>Thu 5 Mar</td><td>Resistance Training</td><td>37 min</td><td>115 bpm</td><td>Zone 2</td><td><span class="tag tag-green">✓ Complete</span></td></tr>
+            <tr><td>Tue 3 Mar</td><td>Aerobic Interval</td><td>41 min</td><td>118 bpm</td><td>Zone 2</td><td><span class="tag tag-green">✓ Complete</span></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- MEASURE -->
+      <div class="panel" id="panel-measure">
+        <div class="section-title">Health Measurements <span class="see-all">Log reading →</span></div>
+        <div class="measure-grid">
+          <div class="mcard"><div class="mcard-title">🩺 Blood Pressure</div><div style="font-size:10px;color:var(--muted)">Today 08:14 AM</div><div class="mcard-val">124 <span class="mcard-unit">/ 79 mmHg</span></div><svg class="mcard-chart" viewBox="0 0 200 40"><path fill="#2DB87A" fill-opacity="0.1" d="M0,32 L25,28 L50,24 L75,30 L100,20 L125,16 L150,22 L175,14 L200,18 L200,40 L0,40Z"/><path fill="none" stroke="#2DB87A" stroke-width="2" stroke-linecap="round" d="M0,32 L25,28 L50,24 L75,30 L100,20 L125,16 L150,22 L175,14 L200,18"/></svg><div class="mcard-footer"><div class="mcard-trend ok">↓ -4 mmHg this week</div><button class="btn-log">+ Log</button></div></div>
+          <div class="mcard"><div class="mcard-title">🩸 Glucose</div><div style="font-size:10px;color:var(--muted)">Today 08:20 AM</div><div class="mcard-val">95 <span class="mcard-unit">mg/dL</span></div><svg class="mcard-chart" viewBox="0 0 200 40"><path fill="#2DB87A" fill-opacity="0.1" d="M0,36 L25,30 L50,26 L75,34 L100,22 L125,28 L150,18 L175,24 L200,20 L200,40 L0,40Z"/><path fill="none" stroke="#2DB87A" stroke-width="2" stroke-linecap="round" d="M0,36 L25,30 L50,26 L75,34 L100,22 L125,28 L150,18 L175,24 L200,20"/></svg><div class="mcard-footer"><div class="mcard-trend ok">✓ Within target</div><button class="btn-log">+ Log</button></div></div>
+          <div class="mcard"><div class="mcard-title">⚖️ Weight</div><div style="font-size:10px;color:var(--muted)">Today 07:58 AM</div><div class="mcard-val">68.4 <span class="mcard-unit">kg</span></div><svg class="mcard-chart" viewBox="0 0 200 40"><path fill="#2DB87A" fill-opacity="0.1" d="M0,38 L25,36 L50,34 L75,32 L100,31 L125,29 L150,27 L175,26 L200,25 L200,40 L0,40Z"/><path fill="none" stroke="#2DB87A" stroke-width="2" stroke-linecap="round" d="M0,38 L25,36 L50,34 L75,32 L100,31 L125,29 L150,27 L175,26 L200,25"/></svg><div class="mcard-footer"><div class="mcard-trend ok">↓ -0.6 kg month</div><button class="btn-log">+ Log</button></div></div>
+          <div class="mcard"><div class="mcard-title">❤️ Resting Heart Rate</div><div style="font-size:10px;color:var(--muted)">Today 07:45 AM</div><div class="mcard-val">72 <span class="mcard-unit">bpm</span></div><svg class="mcard-chart" viewBox="0 0 200 40"><path fill="#2DB87A" fill-opacity="0.1" d="M0,28 L20,24 L35,30 L45,14 L55,34 L75,26 L95,20 L110,28 L125,10 L135,32 L155,22 L175,20 L200,24 L200,40 L0,40Z"/><path fill="none" stroke="#2DB87A" stroke-width="2" stroke-linecap="round" d="M0,28 L20,24 L35,30 L45,14 L55,34 L75,26 L95,20 L110,28 L125,10 L135,32 L155,22 L175,20 L200,24"/></svg><div class="mcard-footer"><div class="mcard-trend ok">↓ -3 bpm vs Week 1</div><button class="btn-log">+ Log</button></div></div>
+        </div>
+        <div class="section-title">Warning signs to watch for</div>
+        <div class="card">
+          <div class="wi" style="margin-bottom:6px"><div>💨</div><div class="wi-txt">Unusual shortness of breath — contact your care team immediately</div><div class="wi-link">Learn more</div></div>
+          <div class="wi" style="margin-bottom:6px"><div>💛</div><div class="wi-txt">Chest pain or tightness — do not exercise, call your clinician</div><div class="wi-link">Learn more</div></div>
+          <div class="wi" style="margin-bottom:0"><div>🦶</div><div class="wi-txt">Swelling in feet or ankles — log and notify care team</div><div class="wi-link">Learn more</div></div>
+        </div>
+      </div>
+
+      <!-- MEDICATION -->
+      <div class="panel" id="panel-medication">
+        <div class="section-title">Today's Medications <span class="see-all">Add medication →</span></div>
+        <div class="med-list">
+          <div class="med-row"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">Metoprolol 50mg</div><div class="med-detail">Beta-blocker · Take before exercise</div></div><div><div class="med-time-val">08:00 AM</div><div class="med-detail">With food</div></div><div class="med-check med-done">✓</div></div>
+          <div class="med-row"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">Atorvastatin 40mg</div><div class="med-detail">Statin · LDL management</div></div><div><div class="med-time-val">08:00 AM</div><div class="med-detail">With breakfast</div></div><div class="med-check med-done">✓</div></div>
+          <div class="med-row"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">Aspirin 100mg</div><div class="med-detail">Antiplatelet · Secondary prevention</div></div><div><div class="med-time-val">08:00 AM</div><div class="med-detail">With food</div></div><div class="med-check med-done">✓</div></div>
+          <div class="med-row"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">Ramipril 5mg</div><div class="med-detail">ACE inhibitor · Blood pressure</div></div><div><div class="med-time-val">08:00 PM</div><div class="med-detail">Evening dose</div></div><div class="med-check med-pending">○</div></div>
+        </div>
+        <div class="section-title">7-Day Adherence</div>
+        <div class="card">
+          <div class="adh-title">Medication taken this week</div>
+          <div class="adh-grid">
+            <div class="adh-day-lbl">Mon</div><div class="adh-day-lbl">Tue</div><div class="adh-day-lbl">Wed</div><div class="adh-day-lbl">Thu</div><div class="adh-day-lbl">Fri</div><div class="adh-day-lbl">Sat</div><div class="adh-day-lbl">Sun</div>
+            <div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div>
+            <div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-miss">✗</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div><div class="adh-dot adh-ok">✓</div>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <span class="tag tag-green">93% adherence this week</span>
+            <span style="font-size:11px;color:var(--muted)">1 missed dose — Wed morning</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT -->
+      <div class="panel" id="panel-support">
+        <div class="support-hero">
+          <div class="sh-tag" style="background:rgba(255,255,255,0.2)">BEAT SUPPORT</div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">Your whole-person wellbeing</div>
+          <div style="font-size:12px;opacity:0.8;margin-bottom:14px">Mental health, nutrition, and lifestyle support — all integrated with your cardiac rehab.</div>
+          <button class="btn-white-purple">Talk to Sword Mind →</button>
+        </div>
+        <div class="section-title">Support Modules</div>
+        <div class="support-grid">
+          <div class="sup-card"><div class="sup-icon">🧠</div><div class="sup-name">Mental Health</div><div class="sup-detail">Sword Mind · Weekly check-in</div><div style="margin-top:8px"><span class="tag tag-blue">Due today</span></div></div>
+          <div class="sup-card"><div class="sup-icon">🥗</div><div class="sup-name">Nutrition</div><div class="sup-detail">Mediterranean diet · Week 6 module</div><div style="margin-top:8px"><span class="tag tag-green">On track</span></div></div>
+          <div class="sup-card"><div class="sup-icon">🚬</div><div class="sup-name">Tobacco Cessation</div><div class="sup-detail">Phoenix daily check-in</div><div style="margin-top:8px"><span class="tag tag-green">42 days smoke-free</span></div></div>
+          <div class="sup-card"><div class="sup-icon">👥</div><div class="sup-name">Peer Group</div><div class="sup-detail">Next session: Thu 12 Mar</div><div style="margin-top:8px"><span class="tag tag-blue">Join →</span></div></div>
+          <div class="sup-card"><div class="sup-icon">💑</div><div class="sup-name">Caregiver Portal</div><div class="sup-detail">Share dashboard with family</div><div style="margin-top:8px"><span class="tag tag-blue">Manage →</span></div></div>
+          <div class="sup-card"><div class="sup-icon">😴</div><div class="sup-name">Sleep & Recovery</div><div class="sup-detail">Avg 7.2h · Good recovery</div><div style="margin-top:8px"><span class="tag tag-green">✓ Good</span></div></div>
+        </div>
+        <div class="section-title">Mental Health Check-in (PHQ-9)</div>
+        <div class="card">
+          <div class="phq-title">How have you been feeling this week? (Score: 4 — Minimal)</div>
+          <div class="phq-row"><div class="phq-q">Little interest or pleasure in doing things</div><div class="phq-dots"><div class="phq-d filled"></div><div class="phq-d"></div><div class="phq-d"></div><div class="phq-d"></div></div></div>
+          <div class="phq-row"><div class="phq-q">Feeling down, depressed or hopeless</div><div class="phq-dots"><div class="phq-d"></div><div class="phq-d"></div><div class="phq-d"></div><div class="phq-d"></div></div></div>
+          <div class="phq-row"><div class="phq-q">Trouble sleeping or sleeping too much</div><div class="phq-dots"><div class="phq-d filled"></div><div class="phq-d"></div><div class="phq-d"></div><div class="phq-d"></div></div></div>
+          <div style="margin-top:10px"><span class="tag tag-green">✓ No clinical concern · Continue monitoring</span></div>
+        </div>
+      </div>
+
+      <!-- EDUCATION -->
+      <div class="panel" id="panel-education">
+        <div class="section-title">This Week's Learning</div>
+        <div class="edu-banner" style="cursor:default"><div><div class="edu-tag">Featured Article</div><div class="edu-title">Managing your heart health at home</div><div class="edu-sub">5 min read · Recommended by your care team · Week 6</div></div><div class="edu-icon">🫀</div></div>
+        <div class="section-title">Education Library</div>
+        <div class="edu-lib-grid">
+          <div class="edu-lib-card"><div style="font-size:28px;margin-bottom:8px">❤️</div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Understanding your cardiac rehab</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Why exercise matters for your heart</div><span class="tag tag-green">✓ Read</span></div>
+          <div class="edu-lib-card"><div style="font-size:28px;margin-bottom:8px">🩺</div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Blood pressure & your heart</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Targets, monitoring, medications</div><span class="tag tag-blue">4 min read</span></div>
+          <div class="edu-lib-card"><div style="font-size:28px;margin-bottom:8px">🥗</div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Mediterranean diet guide</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">What to eat for heart health</div><span class="tag tag-blue">6 min read</span></div>
+          <div class="edu-lib-card"><div style="font-size:28px;margin-bottom:8px">💊</div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Your medications explained</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Statins, beta-blockers, aspirin</div><span class="tag tag-blue">5 min read</span></div>
+          <div class="edu-lib-card"><div style="font-size:28px;margin-bottom:8px">😴</div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Sleep & cardiac recovery</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">How rest accelerates healing</div><span class="tag tag-blue">3 min read</span></div>
+          <div class="edu-lib-card"><div style="font-size:28px;margin-bottom:8px">🧠</div><div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">Cardiac anxiety & mental health</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Managing fear of re-events</div><span class="tag tag-blue">7 min read</span></div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="panel" id="panel-reports">
+        <div class="section-title">Progress Overview</div>
+        <div class="progress-overview">
+          <div class="po-card"><div class="po-val">18</div><div class="po-lbl">Sessions completed</div><div class="po-trend ok">of 36 planned</div></div>
+          <div class="po-card"><div class="po-val">92%</div><div class="po-lbl">Overall adherence</div><div class="po-trend ok">↑ +4% vs last month</div></div>
+          <div class="po-card"><div class="po-val" style="color:var(--blue)">78</div><div class="po-lbl">SwordBeat Score™</div><div class="po-trend ok">↑ +12 since Week 1</div></div>
+        </div>
+        <div class="section-title">My Reports <span class="see-all">Download all →</span></div>
+        <div class="report-list">
+          <div class="report-row"><div class="report-icon">📊</div><div class="report-info"><div class="report-name">Week 6 Progress Summary</div><div class="report-detail">Exercise, vitals, adherence · Auto-generated</div></div><div class="report-date">10 Mar 2026</div><div class="report-arrow">›</div></div>
+          <div class="report-row"><div class="report-icon">❤️</div><div class="report-info"><div class="report-name">ECG Session Report — Aerobic Interval</div><div class="report-detail">HR zones, arrhythmia summary, clinician notes</div></div><div class="report-date">9 Mar 2026</div><div class="report-arrow">›</div></div>
+          <div class="report-row"><div class="report-icon">🩺</div><div class="report-info"><div class="report-name">Monthly Vitals Summary — February</div><div class="report-detail">BP trend, weight, glucose, medications</div></div><div class="report-date">1 Mar 2026</div><div class="report-arrow">›</div></div>
+          <div class="report-row"><div class="report-icon">🧠</div><div class="report-info"><div class="report-name">PHQ-9 Psychosocial Assessment</div><div class="report-detail">Mental health screening · Score: 4 — Minimal</div></div><div class="report-date">24 Feb 2026</div><div class="report-arrow">›</div></div>
+          <div class="report-row"><div class="report-icon">📋</div><div class="report-info"><div class="report-name">Mid-programme Cardiologist Review</div><div class="report-detail">Signed off by Dr. Ana Rodrigues</div></div><div class="report-date">17 Feb 2026</div><div class="report-arrow">›</div></div>
+        </div>
+      </div>
+
+      <!-- CARE TEAM -->
+      <div class="panel" id="panel-careteam">
+        <div class="section-title">Your Care Team</div>
+        <div class="team-grid">
+          <div class="team-card"><div class="team-ava" style="background:linear-gradient(135deg,#1A6BB5,#4A8FD8)">AR</div><div class="team-name">Dr. Ana Rodrigues</div><div class="team-role">Cardiologist · Lead Physician</div><span class="tag tag-green">● Available</span><button class="btn-msg">💬 Send message</button></div>
+          <div class="team-card"><div class="team-ava" style="background:linear-gradient(135deg,#2DB8A0,#4AD8C0)">MC</div><div class="team-name">Miguel Costa</div><div class="team-role">Cardiac Physiologist</div><span class="tag tag-green">● Available</span><button class="btn-msg">💬 Send message</button></div>
+          <div class="team-card"><div class="team-ava" style="background:linear-gradient(135deg,#6B47DC,#9B72FF)">SP</div><div class="team-name">Sofia Pereira</div><div class="team-role">Cardiac Psychologist</div><span class="tag tag-amber">● In session</span><button class="btn-msg">💬 Send message</button></div>
+        </div>
+        <div class="section-title">Upcoming Appointments <span class="see-all">Schedule →</span></div>
+        <div class="appt-list">
+          <div class="appt-row"><div class="appt-date"><div class="appt-day">12</div><div class="appt-month">Mar</div></div><div class="appt-info"><div class="appt-title">Virtual Check-in — Miguel Costa</div><div class="appt-detail">Cardiac Physiologist · Week 6 mid-review · 30 min</div></div><button class="appt-join">Join →</button></div>
+          <div class="appt-row"><div class="appt-date"><div class="appt-day">18</div><div class="appt-month">Mar</div></div><div class="appt-info"><div class="appt-title">Group Peer Session</div><div class="appt-detail">Virtual · 4–8 patients · Facilitated by Miguel Costa · 60 min</div></div><button class="appt-join">Join →</button></div>
+          <div class="appt-row"><div class="appt-date"><div class="appt-day">24</div><div class="appt-month">Mar</div></div><div class="appt-info"><div class="appt-title">Cardiologist Review — Dr. Ana Rodrigues</div><div class="appt-detail">Week 8 clinical review · ECG + vitals summary · 45 min</div></div><button class="appt-join">Join →</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const panels = ['dashboard','exercise','measure','medication','support','education','reports','careteam'];
+const tabMap  = { dashboard:'Dashboard', exercise:'My Sessions', measure:'Measures', medication:'Medication', education:'Education' };
+
+function switchSidebar(id) {
+  panels.forEach(p => {
+    const el = document.getElementById('panel-' + p);
+    if (el) el.classList.toggle('active', p === id);
+    const sb = document.getElementById('sb-' + p);
+    if (sb) sb.classList.toggle('active', p === id);
+  });
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.classList.toggle('active', !!(tabMap[id] && tab.textContent.trim() === tabMap[id]));
+  });
+}
+function switchTab(el, id) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  switchSidebar(id);
+}
+function openModal()  { document.getElementById('sessionModal').classList.add('open'); }
+function closeModal() { document.getElementById('sessionModal').classList.remove('open'); }
+document.getElementById('sessionModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+</script>
+</body>
+</html>
